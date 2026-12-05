@@ -78,6 +78,7 @@ import { NLPTransactionModal } from './components/NLPTransactionModal';
 import { ReceiptScannerModal } from './components/ReceiptScannerModal';
 import { TransactionModal } from './components/TransactionModal';
 import { CategoriesManagerModal } from './components/CategoriesManagerModal';
+import { InstallPWAPrompt } from './components/InstallPWAPrompt';
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
@@ -219,7 +220,12 @@ export default function App() {
 
   // Not logged in: Show Auth Screen
   if (!currentUser) {
-    return <AuthScreen />;
+    return (
+      <>
+        <AuthScreen />
+        <InstallPWAPrompt />
+      </>
+    );
   }
 
   // Handlers
@@ -496,6 +502,9 @@ export default function App() {
         onUpdateCategory={updateCategory}
         onDeleteCategory={deleteCategory}
       />
+
+      {/* PWA Add to Home Screen Prompt */}
+      <InstallPWAPrompt />
 
       {/* Footer */}
       <footer className="mt-auto border-t border-black/[0.06] bg-white py-4 px-6 text-xs text-gray-500">
