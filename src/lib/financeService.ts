@@ -76,72 +76,45 @@ export async function syncUserProfile(user: { uid: string; email?: string | null
   }
 }
 
-// Ensure default categories and starter wallets exist
+// Prevent concurrent seeding races per user session
+const seedInFlightByUser = new Map<string, Promise<void>>();
+
+// Ensure default system categories exist (never auto-create default wallets)
 export async function seedInitialUserData(userId: string) {
-  const walletsPath = 'wallets';
-  try {
-    const walletsQ = query(collection(db, 'wallets'), where('userId', '==', userId));
-    const walletSnap = await getDocs(walletsQ);
-
-    if (walletSnap.empty) {
-      // Create initial starter wallets
-      const starterWallets: Omit<Wallet, 'id'>[] = [
-        {
-          userId,
-          name: 'Tabungan BCA (Payroll)',
-          type: 'Bank',
-          balance: 7500000,
-          accountNumber: '•••• 4821',
-          color: '#BABDFF',
-          createdAt: new Date().toISOString(),
-        },
-        {
-          userId,
-          name: 'GoPay',
-          type: 'E-Wallet',
-          balance: 450000,
-          accountNumber: '0812••••991',
-          color: '#24D0FE',
-          createdAt: new Date().toISOString(),
-        },
-        {
-          userId,
-          name: 'Uang Tunai (Cash)',
-          type: 'Cash',
-          balance: 300000,
-          color: '#EAFF00',
-          createdAt: new Date().toISOString(),
-        },
-      ];
-
-      for (const w of starterWallets) {
-        await addDoc(collection(db, 'wallets'), w);
-      }
-    }
-  } catch (error) {
-    handleFirestoreError(error, OperationType.LIST, walletsPath);
+  const existingPromise = seedInFlightByUser.get(userId);
+  if (existingPromise) {
+    return existingPromise;
   }
 
-  // Categories seed check & ensure essential system categories exist
-  const catPath = 'categories';
-  try {
-    const catQ = query(collection(db, 'categories'), where('userId', '==', userId));
-    const catSnap = await getDocs(catQ);
-    const existingCatNames = new Set(
-      catSnap.docs.map((d) => (d.data().name || '').trim().toLowerCase())
-    );
+  const runSeed = (async () => {
+    // Categories seed check & ensure essential system categories exist
+    const catPath = 'categories';
+    try {
+      const catQ = query(collection(db, 'categories'), where('userId', '==', userId));
+      const catSnap = await getDocs(catQ);
+      const existingCatNames = new Set(
+        catSnap.docs.map((d) => (d.data().name || '').trim().toLowerCase())
+      );
 
-    for (const cat of DEFAULT_CATEGORIES) {
-      if (!existingCatNames.has(cat.name.toLowerCase())) {
-        await addDoc(collection(db, 'categories'), {
-          ...cat,
-          userId,
-          isDefault: true,
-        });
+      for (const cat of DEFAULT_CATEGORIES) {
+        if (!existingCatNames.has(cat.name.toLowerCase())) {
+          await addDoc(collection(db, 'categories'), {
+            ...cat,
+            userId,
+            isDefault: true,
+          });
+        }
       }
+    } catch (error) {
+      handleFirestoreError(error, OperationType.LIST, catPath);
     }
-  } catch (error) {
-    handleFirestoreError(error, OperationType.LIST, catPath);
+  })();
+
+  seedInFlightByUser.set(userId, runSeed);
+  try {
+    await runSeed;
+  } finally {
+    seedInFlightByUser.delete(userId);
   }
 }
 
@@ -156,6 +129,12 @@ export function subscribeWallets(userId: string, onUpdate: (wallets: Wallet[]) =
         id: d.id,
         ...(d.data() as Omit<Wallet, 'id'>),
       }));
+      items.sort((a, b) => {
+        const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+        const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+        if (timeA !== timeB) return timeA - timeB;
+        return a.id.localeCompare(b.id);
+      });
       onUpdate(items);
     },
     (error) => {

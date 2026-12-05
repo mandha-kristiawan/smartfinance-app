@@ -201,17 +201,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   // Slider Slides: Index 0 is "Total Portfolio", Index 1..N are individual wallets
   const totalSlides = 1 + wallets.length;
-  const isMasterSlide = activeSlideIndex === 0;
-  const currentWallet = isMasterSlide ? null : wallets[activeSlideIndex - 1];
+  const safeSlideIndex = activeSlideIndex < totalSlides ? activeSlideIndex : 0;
+  const isMasterSlide = safeSlideIndex === 0;
+  const currentWallet = isMasterSlide ? null : wallets[safeSlideIndex - 1];
   const walletTheme = getWalletTheme(currentWallet);
   const CardIcon = walletTheme.icon;
 
   const handleNextSlide = () => {
-    setActiveSlideIndex((prev) => (prev + 1) % totalSlides);
+    setActiveSlideIndex((prev) => ((prev < totalSlides ? prev : 0) + 1) % totalSlides);
   };
 
   const handlePrevSlide = () => {
-    setActiveSlideIndex((prev) => (prev - 1 + totalSlides) % totalSlides);
+    setActiveSlideIndex((prev) => ((prev < totalSlides ? prev : 0) - 1 + totalSlides) % totalSlides);
   };
 
   return (
@@ -361,7 +362,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <button
                       onClick={() => setActiveSlideIndex(0)}
                       className={`h-2 rounded-full transition-all cursor-pointer ${
-                        activeSlideIndex === 0 ? 'w-6 bg-[#24D0FE]' : 'w-2 bg-white/30 hover:bg-white/60'
+                        safeSlideIndex === 0 ? 'w-6 bg-[#24D0FE]' : 'w-2 bg-white/30 hover:bg-white/60'
                       }`}
                       title="All Wallets"
                     />
@@ -370,7 +371,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         key={w.id}
                         onClick={() => setActiveSlideIndex(idx + 1)}
                         className={`h-2 rounded-full transition-all cursor-pointer ${
-                          activeSlideIndex === idx + 1 ? 'w-6 bg-white' : 'w-2 bg-white/30 hover:bg-white/60'
+                          safeSlideIndex === idx + 1 ? 'w-6 bg-white' : 'w-2 bg-white/30 hover:bg-white/60'
                         }`}
                         title={w.name}
                       />
@@ -446,7 +447,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <button
                       onClick={() => setActiveSlideIndex(0)}
                       className={`h-2 rounded-full transition-all cursor-pointer ${
-                        activeSlideIndex === 0 ? 'w-6 bg-[#24D0FE]' : 'w-2 bg-white/30 hover:bg-white/60'
+                        safeSlideIndex === 0 ? 'w-6 bg-[#24D0FE]' : 'w-2 bg-white/30 hover:bg-white/60'
                       }`}
                       title="All Wallets"
                     />
@@ -455,7 +456,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         key={w.id}
                         onClick={() => setActiveSlideIndex(idx + 1)}
                         className={`h-2 rounded-full transition-all cursor-pointer ${
-                          activeSlideIndex === idx + 1 ? 'w-6 bg-white' : 'w-2 bg-white/30 hover:bg-white/60'
+                          safeSlideIndex === idx + 1 ? 'w-6 bg-white' : 'w-2 bg-white/30 hover:bg-white/60'
                         }`}
                         title={w.name}
                       />

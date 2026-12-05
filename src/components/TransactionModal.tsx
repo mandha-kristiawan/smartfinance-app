@@ -46,18 +46,27 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
 
   // Sync walletId whenever wallets load or modal opens
   useEffect(() => {
-    if (wallets.length > 0) {
-      if (!walletId || !wallets.some((w) => w.id === walletId)) {
-        setWalletId(wallets[0].id);
-      }
-      if (!destWalletId || destWalletId === walletId || !wallets.some((w) => w.id === destWalletId)) {
-        const other = wallets.find((w) => w.id !== (walletId || wallets[0].id));
-        if (other) {
-          setDestWalletId(other.id);
-        }
-      }
+    if (wallets.length === 0) {
+      setWalletId('');
+      setDestWalletId('');
+      return;
     }
-  }, [wallets, isOpen, walletId]);
+
+    const validSource = wallets.some((w) => w.id === walletId) ? walletId : wallets[0].id;
+    if (validSource !== walletId) {
+      setWalletId(validSource);
+    }
+
+    const validDest =
+      destWalletId &&
+      destWalletId !== validSource &&
+      wallets.some((w) => w.id === destWalletId)
+        ? destWalletId
+        : wallets.find((w) => w.id !== validSource)?.id || '';
+    if (validDest !== destWalletId) {
+      setDestWalletId(validDest);
+    }
+  }, [wallets, isOpen, walletId, destWalletId]);
 
   // Sync categoryId whenever category type changes or modal opens
   useEffect(() => {

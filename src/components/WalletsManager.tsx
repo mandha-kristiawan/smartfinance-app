@@ -65,27 +65,35 @@ export const WalletsManager: React.FC<WalletsManagerProps> = ({
   // In-app deletion confirm state (avoids window.confirm iframe sandbox block)
   const [walletToDelete, setWalletToDelete] = useState<Wallet | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const totalWealth = wallets.reduce((acc, w) => acc + (w.balance || 0), 0);
 
   // Sync transfer selection whenever wallets change or transfer modal opens
   useEffect(() => {
-    if (wallets.length > 0) {
-      if (!transferSource || !wallets.some((w) => w.id === transferSource)) {
-        setTransferSource(wallets[0].id);
-      }
-      if (
-        !transferDest ||
-        transferDest === transferSource ||
-        !wallets.some((w) => w.id === transferDest)
-      ) {
-        const other = wallets.find((w) => w.id !== (transferSource || wallets[0].id));
-        if (other) {
-          setTransferDest(other.id);
-        }
-      }
+    if (wallets.length === 0) {
+      setTransferSource('');
+      setTransferDest('');
+      return;
     }
-  }, [wallets, showTransferModal, transferSource]);
+
+    const validSource = wallets.some((w) => w.id === transferSource)
+      ? transferSource
+      : wallets[0].id;
+    if (validSource !== transferSource) {
+      setTransferSource(validSource);
+    }
+
+    const validDest =
+      transferDest &&
+      transferDest !== validSource &&
+      wallets.some((w) => w.id === transferDest)
+        ? transferDest
+        : wallets.find((w) => w.id !== validSource)?.id || '';
+    if (validDest !== transferDest) {
+      setTransferDest(validDest);
+    }
+  }, [wallets, showTransferModal, transferSource, transferDest]);
 
   const handleOpenAddModal = () => {
     setName('');
@@ -241,6 +249,26 @@ export const WalletsManager: React.FC<WalletsManagerProps> = ({
       </div>
 
       {/* Grid of Wallets */}
+      {wallets.length === 0 ? (
+        <div className="bg-white rounded-[32px] p-10 border border-dashed border-black/15 text-center space-y-4">
+          <div className="w-14 h-14 rounded-2xl bg-[#F8F9FD] border border-black/10 flex items-center justify-center mx-auto text-gray-700">
+            <WalletIcon className="w-6 h-6" />
+          </div>
+          <div className="space-y-1 max-w-sm mx-auto">
+            <h3 className="font-bold text-lg text-[#1A1A1A] tracking-tight">No wallets yet</h3>
+            <p className="text-xs text-gray-500 leading-relaxed">
+              Add your bank accounts, e-wallets, or cash accounts to start tracking your balance.
+            </p>
+          </div>
+          <button
+            onClick={handleOpenAddModal}
+            className="px-5 py-2.5 rounded-full bg-black hover:bg-gray-800 text-white text-xs font-semibold inline-flex items-center gap-2 transition-transform active:scale-95 cursor-pointer shadow-sm"
+          >
+            <Plus className="w-4 h-4 text-[#24D0FE]" />
+            <span>Add New Wallet</span>
+          </button>
+        </div>
+      ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {wallets.map((wallet) => {
           const Icon = getWalletIcon(wallet.type);
@@ -297,7 +325,10 @@ export const WalletsManager: React.FC<WalletsManagerProps> = ({
                     <Edit2 className="w-3.5 h-3.5" />
                   </button>
                   <button
-                    onClick={() => setWalletToDelete(wallet)}
+                    onClick={() => {
+                      setDeleteError(null);
+                      setWalletToDelete(wallet);
+                    }}
                     className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                       isDark
                         ? 'bg-white/10 hover:bg-red-500 text-white'
@@ -334,6 +365,7 @@ export const WalletsManager: React.FC<WalletsManagerProps> = ({
           );
         })}
       </div>
+      )}
 
       {/* Add Wallet Modal */}
       {showAddModal && (
@@ -699,11 +731,21 @@ export const WalletsManager: React.FC<WalletsManagerProps> = ({
               </p>
             </div>
 
+            {deleteError && (
+              <div className="p-3 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{deleteError}</span>
+              </div>
+            )}
+
             <div className="flex items-center gap-3 pt-2">
               <button
                 type="button"
                 disabled={deleting}
-                onClick={() => setWalletToDelete(null)}
+                onClick={() => {
+                  setDeleteError(null);
+                  setWalletToDelete(null);
+                }}
                 className="flex-1 py-2.5 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold transition-all cursor-pointer"
               >
                 Cancel
@@ -714,11 +756,13 @@ export const WalletsManager: React.FC<WalletsManagerProps> = ({
                 onClick={async () => {
                   if (!walletToDelete) return;
                   setDeleting(true);
+                  setDeleteError(null);
                   try {
                     await onDeleteWallet(walletToDelete.id);
                     setWalletToDelete(null);
-                  } catch (err) {
+                  } catch (err: any) {
                     console.error('Failed to delete wallet:', err);
+                    setDeleteError(err?.message || 'Failed to delete wallet.');
                   } finally {
                     setDeleting(false);
                   }

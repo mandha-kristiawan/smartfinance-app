@@ -143,8 +143,10 @@ export default function App() {
   }, []);
 
   // Real-time listeners when user is authenticated
+  const currentUserId = currentUser?.id;
+
   useEffect(() => {
-    if (!currentUser) {
+    if (!currentUserId) {
       setWallets([]);
       setCategories([]);
       setTransactions([]);
@@ -156,14 +158,14 @@ export default function App() {
       return;
     }
 
-    const unsubWallets = subscribeWallets(currentUser.id, setWallets);
-    const unsubCats = subscribeCategories(currentUser.id, setCategories);
-    const unsubTxs = subscribeTransactions(currentUser.id, setTransactions);
-    const unsubBudgets = subscribeBudgets(currentUser.id, setBudgets);
-    const unsubSavings = subscribeSavingsGoals(currentUser.id, setSavingsGoals);
-    const unsubDebts = subscribeDebts(currentUser.id, setDebts);
-    const unsubDebtLoans = subscribeDebtLoans(currentUser.id, setDebtLoans);
-    const unsubBills = subscribeBills(currentUser.id, setBills);
+    const unsubWallets = subscribeWallets(currentUserId, setWallets);
+    const unsubCats = subscribeCategories(currentUserId, setCategories);
+    const unsubTxs = subscribeTransactions(currentUserId, setTransactions);
+    const unsubBudgets = subscribeBudgets(currentUserId, setBudgets);
+    const unsubSavings = subscribeSavingsGoals(currentUserId, setSavingsGoals);
+    const unsubDebts = subscribeDebts(currentUserId, setDebts);
+    const unsubDebtLoans = subscribeDebtLoans(currentUserId, setDebtLoans);
+    const unsubBills = subscribeBills(currentUserId, setBills);
 
     return () => {
       unsubWallets();
@@ -175,7 +177,7 @@ export default function App() {
       unsubDebtLoans();
       unsubBills();
     };
-  }, [currentUser]);
+  }, [currentUserId]);
 
   // Combined debt loans with legacy migration support
   const combinedDebtLoans: DebtLoan[] = useMemo(() => {
