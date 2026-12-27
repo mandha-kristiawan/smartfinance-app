@@ -18,6 +18,7 @@ import {
 import { Transaction, Wallet, Category, ReceiptItem } from '../types';
 import { formatIDR, formatShortIDR, resolveTransactionCategory } from '../lib/formatters';
 import { exportTransactionsToCSV, exportTransactionsToPDF } from '../lib/exportUtils';
+import { ModernSelect } from './ModernSelect';
 
 interface TransactionsListViewProps {
   transactions: Transaction[];
@@ -45,7 +46,7 @@ export const TransactionsListView: React.FC<TransactionsListViewProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [filterType, setFilterType] = useState<'All' | 'Expense' | 'Income' | 'Transfer'>('All');
   const [selectedWalletId, setSelectedWalletId] = useState<string>('All');
-  const [timePeriod, setTimePeriod] = useState<TimePeriod>('all');
+  const [timePeriod, setTimePeriod] = useState<TimePeriod>('this_month');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
 
@@ -235,18 +236,29 @@ export const TransactionsListView: React.FC<TransactionsListViewProps> = ({
           </div>
 
           {/* Wallet selector */}
-          <select
+          <ModernSelect
+            searchable
+            searchPlaceholder="Search wallet..."
+            emptyMessage="No wallet found"
             value={selectedWalletId}
-            onChange={(e) => setSelectedWalletId(e.target.value)}
-            className="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-xs font-semibold text-gray-800 outline-hidden focus:border-black transition-all cursor-pointer shrink-0"
-          >
-            <option value="All">All Wallets &amp; Accounts</option>
-            {wallets.map((w) => (
-              <option key={w.id} value={w.id}>
-                {w.name}
-              </option>
-            ))}
-          </select>
+            onChange={setSelectedWalletId}
+            align="right"
+            className="w-full sm:w-64 shrink-0"
+            options={[
+              {
+                value: 'All',
+                label: 'All Wallets & Accounts',
+                subtitle: `${wallets.length} active wallets`,
+              },
+              ...wallets.map((w) => ({
+                value: w.id,
+                label: w.name,
+                badge: w.type,
+                subtitle: formatIDR(w.balance),
+                colorDot: w.color || '#BABDFF',
+              })),
+            ]}
+          />
         </div>
 
         {/* Row 2: Type Filter Pills & Time Filter Pills */}

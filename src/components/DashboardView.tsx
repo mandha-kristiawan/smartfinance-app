@@ -266,6 +266,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
           {/* Luxury Obsidian Card Container */}
           <div
+            data-preserve-surface="true"
             className={`relative rounded-[32px] bg-gradient-to-br ${walletTheme.gradient} text-white p-6 sm:p-7 border ${walletTheme.border} shadow-xl flex flex-col justify-between h-full min-h-[270px] transition-all duration-500 overflow-hidden`}
           >
             {isMasterSlide ? (

@@ -15,6 +15,8 @@ import {
 } from 'lucide-react';
 import { Wallet, WalletType } from '../types';
 import { formatIDR } from '../lib/formatters';
+import { CurrencyInput } from './CurrencyInput';
+import { ModernSelect } from './ModernSelect';
 
 interface WalletsManagerProps {
   wallets: Wallet[];
@@ -280,6 +282,7 @@ export const WalletsManager: React.FC<WalletsManagerProps> = ({
           return (
             <div
               key={wallet.id}
+              data-preserve-surface="true"
               className="rounded-[28px] p-6 relative overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-lg border border-black/10 flex flex-col justify-between h-52 group"
               style={{ backgroundColor: wallet.color || '#BABDFF' }}
             >
@@ -412,28 +415,28 @@ export const WalletsManager: React.FC<WalletsManagerProps> = ({
                   <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
                     Account Type
                   </label>
-                  <select
+                  <ModernSelect
                     value={type}
-                    onChange={(e) => setType(e.target.value as WalletType)}
-                    className="w-full px-3 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-xs font-semibold text-gray-800 outline-hidden focus:border-black"
-                  >
-                    <option value="Bank">Bank Account</option>
-                    <option value="E-Wallet">E-Wallet</option>
-                    <option value="Cash">Physical Cash</option>
-                    <option value="Investment">Investment</option>
-                  </select>
+                    onChange={(val) => setType(val as WalletType)}
+                    options={[
+                      { value: 'Bank', label: 'Bank Account', colorDot: '#17386D' },
+                      { value: 'E-Wallet', label: 'E-Wallet', colorDot: '#24D0FE' },
+                      { value: 'Cash', label: 'Physical Cash', colorDot: '#10B981' },
+                      { value: 'Investment', label: 'Investment', colorDot: '#7B4CE6' },
+                    ]}
+                  />
                 </div>
 
                 <div>
                   <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
                     Initial Balance (IDR)
                   </label>
-                  <input
-                    type="number"
+                  <CurrencyInput
+                    allowNegative
                     placeholder="0"
                     value={balance}
-                    onChange={(e) => setBalance(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-xs font-bold text-gray-800 outline-hidden focus:border-black"
+                    onValueChange={setBalance}
+                    className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-xs font-bold text-gray-800 outline-hidden focus:border-black tabular-nums"
                   />
                 </div>
               </div>
@@ -534,27 +537,28 @@ export const WalletsManager: React.FC<WalletsManagerProps> = ({
                   <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
                     Account Type
                   </label>
-                  <select
+                  <ModernSelect
                     value={type}
-                    onChange={(e) => setType(e.target.value as WalletType)}
-                    className="w-full px-3 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-xs font-semibold text-gray-800 outline-hidden focus:border-black"
-                  >
-                    <option value="Bank">Bank Account</option>
-                    <option value="E-Wallet">E-Wallet</option>
-                    <option value="Cash">Physical Cash</option>
-                    <option value="Investment">Investment</option>
-                  </select>
+                    onChange={(val) => setType(val as WalletType)}
+                    options={[
+                      { value: 'Bank', label: 'Bank Account', colorDot: '#17386D' },
+                      { value: 'E-Wallet', label: 'E-Wallet', colorDot: '#24D0FE' },
+                      { value: 'Cash', label: 'Physical Cash', colorDot: '#10B981' },
+                      { value: 'Investment', label: 'Investment', colorDot: '#7B4CE6' },
+                    ]}
+                  />
                 </div>
 
                 <div>
                   <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
                     Current Balance (IDR)
                   </label>
-                  <input
-                    type="number"
+                  <CurrencyInput
+                    allowNegative
+                    placeholder="0"
                     value={balance}
-                    onChange={(e) => setBalance(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-xs font-bold text-gray-800 outline-hidden focus:border-black"
+                    onValueChange={setBalance}
+                    className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-xs font-bold text-gray-800 outline-hidden focus:border-black tabular-nums"
                   />
                 </div>
               </div>
@@ -641,50 +645,56 @@ export const WalletsManager: React.FC<WalletsManagerProps> = ({
                 <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
                   Source Wallet (Funds Out)
                 </label>
-                <select
+                <ModernSelect
+                  searchable
+                  searchPlaceholder="Search source wallet..."
+                  emptyMessage="No wallet found"
                   value={transferSource}
-                  onChange={(e) => setTransferSource(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-xs font-semibold text-gray-800 outline-hidden focus:border-black"
-                >
-                  {wallets.map((w) => (
-                    <option key={w.id} value={w.id}>
-                      {w.name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setTransferSource}
+                  options={wallets.map((w) => ({
+                    value: w.id,
+                    label: w.name,
+                    badge: w.type,
+                    subtitle: formatIDR(w.balance),
+                    colorDot: w.color || '#BABDFF',
+                  }))}
+                />
               </div>
 
               <div>
                 <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
                   Destination Wallet (Deposit Into)
                 </label>
-                <select
+                <ModernSelect
+                  searchable
+                  searchPlaceholder="Search destination wallet..."
+                  emptyMessage="No destination wallet found"
                   value={transferDest}
-                  onChange={(e) => setTransferDest(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-xs font-semibold text-gray-800 outline-hidden focus:border-black"
-                >
-                  {wallets
+                  onChange={setTransferDest}
+                  options={wallets
                     .filter((w) => w.id !== transferSource)
-                    .map((w) => (
-                      <option key={w.id} value={w.id}>
-                        {w.name}
-                      </option>
-                    ))}
-                </select>
+                    .map((w) => ({
+                      value: w.id,
+                      label: w.name,
+                      badge: w.type,
+                      subtitle: formatIDR(w.balance),
+                      colorDot: w.color || '#BABDFF',
+                    }))}
+                />
               </div>
 
               <div>
                 <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
                   Transfer Amount (IDR)
                 </label>
-                <input
-                  type="number"
+                <CurrencyInput
+                  prefix="Rp"
+                  prefixClassName="text-sm left-3.5"
                   required
-                  min="1"
-                  placeholder="500000"
+                  placeholder="500.000"
                   value={transferAmount}
-                  onChange={(e) => setTransferAmount(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-sm font-bold text-gray-800 outline-hidden focus:border-black"
+                  onValueChange={setTransferAmount}
+                  className="w-full pl-11 pr-3.5 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-sm font-bold text-gray-800 outline-hidden focus:border-black tabular-nums"
                 />
               </div>
 

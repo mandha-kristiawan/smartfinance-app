@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import { Budget, Category, Transaction } from '../types';
 import { formatIDR } from '../lib/formatters';
+import { CurrencyInput } from './CurrencyInput';
+import { ModernSelect } from './ModernSelect';
 
 interface BudgetsManagerProps {
   budgets: Budget[];
@@ -314,31 +316,32 @@ export const BudgetsManager: React.FC<BudgetsManagerProps> = ({
                 <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
                   Select Expense Category
                 </label>
-                <select
+                <ModernSelect
+                  searchable
+                  searchPlaceholder="Search category..."
+                  emptyMessage="No category found"
                   value={categoryId || expenseCategories[0]?.id || ''}
-                  onChange={(e) => setCategoryId(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-xs font-semibold text-gray-800 outline-hidden focus:border-black"
-                >
-                  {expenseCategories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setCategoryId}
+                  options={expenseCategories.map((c) => ({
+                    value: c.id,
+                    label: c.name,
+                    colorDot: c.color || '#94A3B8',
+                  }))}
+                />
               </div>
 
               <div>
                 <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
                   Monthly Limit (IDR)
                 </label>
-                <input
-                  type="number"
+                <CurrencyInput
+                  prefix="Rp"
+                  prefixClassName="text-sm left-3.5"
                   required
-                  min="10000"
-                  placeholder="e.g. 1500000"
+                  placeholder="1.500.000"
                   value={limitAmount}
-                  onChange={(e) => setLimitAmount(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-sm font-bold text-gray-800 outline-hidden focus:border-black"
+                  onValueChange={setLimitAmount}
+                  className="w-full pl-11 pr-3.5 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-sm font-bold text-gray-800 outline-hidden focus:border-black tabular-nums"
                 />
               </div>
 
@@ -347,19 +350,16 @@ export const BudgetsManager: React.FC<BudgetsManagerProps> = ({
                   <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
                     Month
                   </label>
-                  <select
-                    value={month}
-                    onChange={(e) => setMonth(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-xs font-semibold text-gray-800 outline-hidden focus:border-black"
-                  >
-                    {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
-                      <option key={m} value={m}>
-                        {new Intl.DateTimeFormat('en-US', { month: 'long' }).format(
-                          new Date(2026, m - 1, 1)
-                        )}
-                      </option>
-                    ))}
-                  </select>
+                  <ModernSelect
+                    value={String(month)}
+                    onChange={(val) => setMonth(Number(val))}
+                    options={Array.from({ length: 12 }, (_, i) => i + 1).map((m) => ({
+                      value: String(m),
+                      label: new Intl.DateTimeFormat('en-US', { month: 'long' }).format(
+                        new Date(2026, m - 1, 1)
+                      ),
+                    }))}
+                  />
                 </div>
 
                 <div>

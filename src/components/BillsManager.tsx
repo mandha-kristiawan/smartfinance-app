@@ -18,6 +18,8 @@ import {
 } from 'lucide-react';
 import { Bill, BillCycle, Wallet, Category } from '../types';
 import { formatIDR } from '../lib/formatters';
+import { CurrencyInput } from './CurrencyInput';
+import { ModernSelect } from './ModernSelect';
 
 interface BillsManagerProps {
   bills: Bill[];
@@ -562,14 +564,14 @@ export const BillsManager: React.FC<BillsManagerProps> = ({
                 <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
                   Expected Amount (IDR)
                 </label>
-                <input
-                  type="number"
+                <CurrencyInput
+                  prefix="Rp"
+                  prefixClassName="text-sm left-3.5"
                   required
-                  min="1"
-                  placeholder="e.g. 186000"
+                  placeholder="186.000"
                   value={expectedAmount}
-                  onChange={(e) => setExpectedAmount(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-xs font-bold text-gray-800 outline-hidden focus:border-black"
+                  onValueChange={setExpectedAmount}
+                  className="w-full pl-11 pr-3.5 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-xs font-bold text-gray-800 outline-hidden focus:border-black tabular-nums"
                 />
               </div>
 
@@ -674,35 +676,39 @@ export const BillsManager: React.FC<BillsManagerProps> = ({
                 <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
                   Actual Amount Paid (IDR)
                 </label>
-                <input
-                  type="number"
+                <CurrencyInput
+                  prefix="Rp"
+                  prefixClassName="text-sm left-3.5"
                   required
-                  min="1"
+                  placeholder="186.000"
                   value={actualAmount}
-                  onChange={(e) => setActualAmount(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-sm font-bold text-gray-800 outline-hidden focus:border-black"
+                  onValueChange={setActualAmount}
+                  className="w-full pl-11 pr-3.5 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-sm font-bold text-gray-800 outline-hidden focus:border-black tabular-nums"
                 />
                 <span className="text-[11px] text-gray-400 mt-1 block">
                   Expected: {formatIDR(payingBill.expectedAmount)}
                 </span>
               </div>
 
-              {/* Source Wallet (Only display wallet names in dropdown) */}
+              {/* Source Wallet */}
               <div>
                 <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
                   Source Payment Wallet
                 </label>
-                <select
+                <ModernSelect
+                  searchable
+                  searchPlaceholder="Search wallet..."
+                  emptyMessage="No wallet found"
                   value={payWalletId}
-                  onChange={(e) => setPayWalletId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-xs font-semibold text-gray-800 outline-hidden focus:border-black"
-                >
-                  {wallets.map((w) => (
-                    <option key={w.id} value={w.id}>
-                      {w.name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setPayWalletId}
+                  options={wallets.map((w) => ({
+                    value: w.id,
+                    label: w.name,
+                    badge: w.type,
+                    subtitle: formatIDR(w.balance),
+                    colorDot: w.color || '#BABDFF',
+                  }))}
+                />
               </div>
 
               {/* Payment Date */}

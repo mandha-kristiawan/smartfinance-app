@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import { SavingsGoal, Wallet, Category } from '../types';
 import { formatIDR } from '../lib/formatters';
+import { CurrencyInput } from './CurrencyInput';
+import { ModernSelect } from './ModernSelect';
 
 interface SavingsGoalsManagerProps {
   savingsGoals: SavingsGoal[];
@@ -451,14 +453,14 @@ export const SavingsGoalsManager: React.FC<SavingsGoalsManagerProps> = ({
                 <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
                   Target Amount (IDR)
                 </label>
-                <input
-                  type="number"
+                <CurrencyInput
+                  prefix="Rp"
+                  prefixClassName="text-sm left-3.5"
                   required
-                  min="1000"
-                  placeholder="e.g. 10000000"
+                  placeholder="10.000.000"
                   value={targetAmount}
-                  onChange={(e) => setTargetAmount(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-sm font-bold text-gray-800 outline-hidden focus:border-black"
+                  onValueChange={setTargetAmount}
+                  className="w-full pl-11 pr-3.5 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-sm font-bold text-gray-800 outline-hidden focus:border-black tabular-nums"
                 />
               </div>
 
@@ -528,14 +530,14 @@ export const SavingsGoalsManager: React.FC<SavingsGoalsManagerProps> = ({
                 <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
                   Deposit Amount (IDR)
                 </label>
-                <input
-                  type="number"
+                <CurrencyInput
+                  prefix="Rp"
+                  prefixClassName="text-sm left-3.5"
                   required
-                  min="1"
-                  placeholder="e.g. 500000"
+                  placeholder="500.000"
                   value={depositAmount}
-                  onChange={(e) => setDepositAmount(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-sm font-bold text-gray-800 outline-hidden focus:border-black"
+                  onValueChange={setDepositAmount}
+                  className="w-full pl-11 pr-3.5 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-sm font-bold text-gray-800 outline-hidden focus:border-black tabular-nums"
                 />
               </div>
 
@@ -543,17 +545,20 @@ export const SavingsGoalsManager: React.FC<SavingsGoalsManagerProps> = ({
                 <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
                   Source Wallet
                 </label>
-                <select
+                <ModernSelect
+                  searchable
+                  searchPlaceholder="Search source wallet..."
+                  emptyMessage="No wallet found"
                   value={depositWalletId}
-                  onChange={(e) => setDepositWalletId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-xs font-semibold text-gray-800 outline-hidden focus:border-black"
-                >
-                  {wallets.map((w) => (
-                    <option key={w.id} value={w.id}>
-                      {w.name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setDepositWalletId}
+                  options={wallets.map((w) => ({
+                    value: w.id,
+                    label: w.name,
+                    badge: w.type,
+                    subtitle: formatIDR(w.balance),
+                    colorDot: w.color || '#BABDFF',
+                  }))}
+                />
               </div>
 
               <div>
@@ -663,15 +668,14 @@ export const SavingsGoalsManager: React.FC<SavingsGoalsManagerProps> = ({
                 <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
                   Withdrawal Amount (IDR)
                 </label>
-                <input
-                  type="number"
+                <CurrencyInput
+                  prefix="Rp"
+                  prefixClassName="text-sm left-3.5"
                   required
-                  min="1"
-                  max={withdrawTarget.currentAmount}
-                  placeholder="e.g. 500000"
+                  placeholder="500.000"
                   value={withdrawAmount}
-                  onChange={(e) => setWithdrawAmount(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-sm font-bold text-gray-800 outline-hidden focus:border-black"
+                  onValueChange={setWithdrawAmount}
+                  className="w-full pl-11 pr-3.5 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-sm font-bold text-gray-800 outline-hidden focus:border-black tabular-nums"
                 />
               </div>
 
@@ -679,17 +683,20 @@ export const SavingsGoalsManager: React.FC<SavingsGoalsManagerProps> = ({
                 <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
                   Destination Wallet
                 </label>
-                <select
+                <ModernSelect
+                  searchable
+                  searchPlaceholder="Search destination wallet..."
+                  emptyMessage="No wallet found"
                   value={withdrawWalletId}
-                  onChange={(e) => setWithdrawWalletId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-xs font-semibold text-gray-800 outline-hidden focus:border-black"
-                >
-                  {wallets.map((w) => (
-                    <option key={w.id} value={w.id}>
-                      {w.name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setWithdrawWalletId}
+                  options={wallets.map((w) => ({
+                    value: w.id,
+                    label: w.name,
+                    badge: w.type,
+                    subtitle: formatIDR(w.balance),
+                    colorDot: w.color || '#BABDFF',
+                  }))}
+                />
               </div>
 
               <div>

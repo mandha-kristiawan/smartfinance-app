@@ -8,6 +8,8 @@ import {
 } from 'lucide-react';
 import { Wallet, Category, TransactionType } from '../types';
 import { formatIDR } from '../lib/formatters';
+import { CurrencyInput } from './CurrencyInput';
+import { ModernSelect } from './ModernSelect';
 
 interface TransactionModalProps {
   isOpen: boolean;
@@ -204,95 +206,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Amount in IDR */}
-          <div>
-            <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
-              Transaction Amount (IDR)
-            </label>
-            <div className="relative">
-              <span className="absolute left-4 top-3.5 font-bold text-gray-400 text-base">
-                Rp
-              </span>
-              <input
-                type="number"
-                required
-                min="1"
-                placeholder="50000"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                className="w-full pl-12 pr-4 py-3 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-xl font-extrabold text-[#1A1A1A] outline-hidden focus:border-black focus:bg-white tracking-tight tabular-nums"
-              />
-            </div>
-          </div>
-
-          {/* Wallets & Categories */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
-                {type === 'Transfer'
-                  ? 'Source Wallet'
-                  : type === 'Income'
-                  ? 'Deposit Into Account / Wallet'
-                  : 'Source Wallet (Funds Out)'}
-              </label>
-              <select
-                value={walletId || wallets[0]?.id || ''}
-                onChange={(e) => setWalletId(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-xs font-semibold text-gray-800 outline-hidden focus:border-black focus:bg-white"
-              >
-                {wallets.map((w) => (
-                  <option key={w.id} value={w.id}>
-                    {w.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {type === 'Transfer' ? (
-              <div>
-                <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
-                  Destination Wallet
-                </label>
-                <select
-                  value={destWalletId}
-                  onChange={(e) => setDestWalletId(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-xs font-semibold text-gray-800 outline-hidden focus:border-black focus:bg-white"
-                >
-                  <option value="">-- Select Destination --</option>
-                  {wallets
-                    .filter((w) => w.id !== (walletId || wallets[0]?.id))
-                    .map((w) => (
-                      <option key={w.id} value={w.id}>
-                        {w.name}
-                      </option>
-                    ))}
-                </select>
-              </div>
-            ) : (
-              <div>
-                <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
-                  Category
-                </label>
-                <select
-                  value={categoryId || availableCategories[0]?.id || ''}
-                  onChange={(e) => setCategoryId(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-xs font-semibold text-gray-800 outline-hidden focus:border-black focus:bg-white"
-                >
-                  {availableCategories.length === 0 ? (
-                    <option value="">No category available</option>
-                  ) : (
-                    availableCategories.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))
-                  )}
-                </select>
-              </div>
-            )}
-          </div>
-
-          {/* Date & Notes */}
+          {/* 1. Date & Notes (side-by-side right below Type) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
@@ -303,7 +217,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 required
                 value={transactionDate}
                 onChange={(e) => setTransactionDate(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-xs font-semibold text-gray-800 outline-hidden focus:border-black focus:bg-white"
+                className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-xs font-semibold text-gray-800 outline-hidden focus:border-black focus:bg-white"
               />
             </div>
             <div>
@@ -315,13 +229,103 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 placeholder={
                   type === 'Income'
                     ? 'e.g. Monthly Salary, Freelance project'
+                    : type === 'Transfer'
+                    ? 'e.g. Top up e-wallet, Move savings'
                     : 'e.g. Groceries, Lunch with team'
                 }
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-xs font-medium text-gray-800 outline-hidden focus:border-black focus:bg-white"
+                className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-xs font-medium text-gray-800 outline-hidden focus:border-black focus:bg-white"
               />
             </div>
+          </div>
+
+          {/* 2. Amount in IDR (standalone full-width field with auto thousand separator) */}
+          <div>
+            <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
+              Transaction Amount (IDR)
+            </label>
+            <CurrencyInput
+              prefix="Rp"
+              prefixClassName="text-base left-4"
+              required
+              placeholder="50.000"
+              value={amount}
+              onValueChange={setAmount}
+              className="w-full pl-12 pr-4 py-3 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-xl font-extrabold text-[#1A1A1A] outline-hidden focus:border-black focus:bg-white tracking-tight tabular-nums"
+            />
+          </div>
+
+          {/* 3. Source Wallet & Destination Wallet / Category (side-by-side with search) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
+                {type === 'Transfer'
+                  ? 'Source Wallet'
+                  : type === 'Income'
+                  ? 'Destination Wallet (Funds In)'
+                  : 'Source Wallet (Funds Out)'}
+              </label>
+              <ModernSelect
+                searchable
+                searchPlaceholder="Search wallet..."
+                emptyMessage="No wallet found"
+                placeholder="Select wallet"
+                value={walletId || wallets[0]?.id || ''}
+                onChange={setWalletId}
+                options={wallets.map((w) => ({
+                  value: w.id,
+                  label: w.name,
+                  badge: w.type,
+                  subtitle: formatIDR(w.balance),
+                  colorDot: w.color || '#BABDFF',
+                }))}
+              />
+            </div>
+
+            {type === 'Transfer' ? (
+              <div>
+                <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
+                  Destination Wallet
+                </label>
+                <ModernSelect
+                  searchable
+                  searchPlaceholder="Search destination wallet..."
+                  emptyMessage="No destination wallet found"
+                  placeholder="Select destination wallet"
+                  value={destWalletId}
+                  onChange={setDestWalletId}
+                  options={wallets
+                    .filter((w) => w.id !== (walletId || wallets[0]?.id))
+                    .map((w) => ({
+                      value: w.id,
+                      label: w.name,
+                      badge: w.type,
+                      subtitle: formatIDR(w.balance),
+                      colorDot: w.color || '#BABDFF',
+                    }))}
+                />
+              </div>
+            ) : (
+              <div>
+                <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
+                  Category
+                </label>
+                <ModernSelect
+                  searchable
+                  searchPlaceholder="Search category..."
+                  emptyMessage="No category found"
+                  placeholder="Select category"
+                  value={categoryId || availableCategories[0]?.id || ''}
+                  onChange={setCategoryId}
+                  options={availableCategories.map((c) => ({
+                    value: c.id,
+                    label: c.name,
+                    colorDot: c.color || '#94A3B8',
+                  }))}
+                />
+              </div>
+            )}
           </div>
 
           {/* Submit */}

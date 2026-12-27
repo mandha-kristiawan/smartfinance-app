@@ -9,6 +9,8 @@ import {
 } from 'lucide-react';
 import { Wallet, Category, ReceiptItem } from '../types';
 import { formatIDR } from '../lib/formatters';
+import { CurrencyInput } from './CurrencyInput';
+import { ModernSelect } from './ModernSelect';
 
 interface ReceiptScannerModalProps {
   isOpen: boolean;
@@ -363,45 +365,51 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
                     className="w-full font-bold text-lg text-[#1A1A1A] bg-transparent border-b border-gray-300 focus:border-black outline-hidden pb-0.5 tracking-tight"
                   />
 
-                  <div className="grid grid-cols-2 gap-2 mt-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
                     <div>
-                      <label className="text-[10px] font-bold text-gray-400 uppercase">
+                      <label className="text-[10px] font-bold text-gray-400 uppercase block mb-0.5">
                         Payment Wallet
                       </label>
-                      <select
+                      <ModernSelect
+                        searchable
+                        searchPlaceholder="Search wallet..."
+                        emptyMessage="No wallet found"
                         value={extractedData.walletId}
-                        onChange={(e) =>
-                          setExtractedData({ ...extractedData, walletId: e.target.value })
+                        onChange={(val) =>
+                          setExtractedData({ ...extractedData, walletId: val })
                         }
-                        className="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-gray-200 text-xs font-semibold text-gray-800 outline-hidden"
-                      >
-                        {wallets.map((w) => (
-                          <option key={w.id} value={w.id}>
-                            {w.name}
-                          </option>
-                        ))}
-                      </select>
+                        triggerClassName="bg-white rounded-xl py-1.5 px-2.5"
+                        options={wallets.map((w) => ({
+                          value: w.id,
+                          label: w.name,
+                          badge: w.type,
+                          subtitle: formatIDR(w.balance),
+                          colorDot: w.color || '#BABDFF',
+                        }))}
+                      />
                     </div>
 
                     <div>
-                      <label className="text-[10px] font-bold text-gray-400 uppercase">
+                      <label className="text-[10px] font-bold text-gray-400 uppercase block mb-0.5">
                         Category
                       </label>
-                      <select
+                      <ModernSelect
+                        searchable
+                        searchPlaceholder="Search category..."
+                        emptyMessage="No category found"
                         value={extractedData.categoryId}
-                        onChange={(e) =>
-                          setExtractedData({ ...extractedData, categoryId: e.target.value })
+                        onChange={(val) =>
+                          setExtractedData({ ...extractedData, categoryId: val })
                         }
-                        className="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-white border border-gray-200 text-xs font-semibold text-gray-800 outline-hidden"
-                      >
-                        {categories
+                        triggerClassName="bg-white rounded-xl py-1.5 px-2.5"
+                        options={categories
                           .filter((c) => c.type === 'Expense')
-                          .map((c) => (
-                            <option key={c.id} value={c.id}>
-                              {c.name}
-                            </option>
-                          ))}
-                      </select>
+                          .map((c) => ({
+                            value: c.id,
+                            label: c.name,
+                            colorDot: c.color || '#94A3B8',
+                          }))}
+                      />
                     </div>
                   </div>
                 </div>
@@ -410,16 +418,16 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
                   <span className="text-xs font-semibold text-gray-500">Total Amount:</span>
                   <div className="flex items-center gap-1 font-extrabold text-xl text-[#1A1A1A] tracking-tight tabular-nums">
                     <span>Rp</span>
-                    <input
-                      type="number"
-                      value={extractedData.totalAmount}
-                      onChange={(e) =>
+                    <CurrencyInput
+                      value={extractedData.totalAmount || ''}
+                      onValueChange={(raw) =>
                         setExtractedData({
                           ...extractedData,
-                          totalAmount: Number(e.target.value) || 0,
+                          totalAmount: Number(raw) || 0,
                         })
                       }
-                      className="w-28 text-right bg-transparent border-b border-black font-black outline-hidden"
+                      placeholder="0"
+                      className="w-36 text-right bg-transparent border-b border-black font-black outline-hidden tabular-nums"
                     />
                   </div>
                 </div>

@@ -8,12 +8,16 @@ import {
   Wallet,
   Loader2,
   Wifi,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { signInWithGoogle } from '../lib/firebase';
+import { useTheme } from '../lib/themeContext';
 
 export const AuthScreen: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { isDark, toggleTheme } = useTheme();
 
   const handleGoogleLogin = async () => {
     setLoading(true);
@@ -52,6 +56,25 @@ export const AuthScreen: React.FC = () => {
             </span>
           </div>
         </div>
+
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className="px-3.5 py-2 rounded-full bg-white border border-gray-200 hover:bg-gray-100 text-gray-700 text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer active:scale-95"
+          title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+        >
+          {isDark ? (
+            <>
+              <Sun className="w-3.5 h-3.5 text-amber-400" />
+              <span>Light Mode</span>
+            </>
+          ) : (
+            <>
+              <Moon className="w-3.5 h-3.5 text-indigo-600" />
+              <span>Dark Mode</span>
+            </>
+          )}
+        </button>
       </header>
 
       {/* Hero Body */}

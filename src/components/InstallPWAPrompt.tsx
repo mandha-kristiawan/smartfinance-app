@@ -108,7 +108,10 @@ export const InstallPWAPrompt: React.FC = () => {
   };
 
   return (
-    <div className="fixed bottom-20 sm:bottom-6 left-4 right-4 sm:left-auto sm:right-6 sm:w-[360px] z-50 animate-in fade-in slide-in-from-bottom-4 duration-300">
+    <div
+      data-preserve-surface="true"
+      className="fixed bottom-20 sm:bottom-6 left-4 right-4 sm:left-auto sm:right-6 sm:w-[360px] z-50 animate-in fade-in slide-in-from-bottom-4 duration-300"
+    >
       <div className="bg-[#041121] text-white rounded-[24px] p-4 shadow-2xl border border-white/15 flex items-start gap-3">
         <img
           src="/icons/icon-192x192.png"

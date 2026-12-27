@@ -8,6 +8,8 @@ import {
 } from 'lucide-react';
 import { Wallet, Category, TransactionType } from '../types';
 import { formatIDR } from '../lib/formatters';
+import { CurrencyInput } from './CurrencyInput';
+import { ModernSelect } from './ModernSelect';
 
 interface NLPTransactionModalProps {
   isOpen: boolean;
@@ -281,19 +283,16 @@ export const NLPTransactionModal: React.FC<NLPTransactionModalProps> = ({
                 <label className="text-[11px] font-semibold text-gray-500 block mb-1">
                   Amount (IDR)
                 </label>
-                <div className="relative">
-                  <span className="absolute left-3 top-2.5 font-bold text-sm text-gray-500">
-                    Rp
-                  </span>
-                  <input
-                    type="number"
-                    value={parsedData.amount}
-                    onChange={(e) =>
-                      setParsedData({ ...parsedData, amount: Number(e.target.value) || 0 })
-                    }
-                    className="w-full pl-10 pr-3 py-2 rounded-xl bg-white border border-gray-200 text-base font-extrabold text-[#1A1A1A] outline-hidden focus:border-black tracking-tight tabular-nums"
-                  />
-                </div>
+                <CurrencyInput
+                  prefix="Rp"
+                  prefixClassName="text-sm left-3"
+                  placeholder="50.000"
+                  value={parsedData.amount || ''}
+                  onValueChange={(raw) =>
+                    setParsedData({ ...parsedData, amount: Number(raw) || 0 })
+                  }
+                  className="w-full pl-10 pr-3 py-2 rounded-xl bg-white border border-gray-200 text-base font-extrabold text-[#1A1A1A] outline-hidden focus:border-black tracking-tight tabular-nums"
+                />
               </div>
 
               {/* Type & Wallet */}
@@ -302,20 +301,21 @@ export const NLPTransactionModal: React.FC<NLPTransactionModalProps> = ({
                   <label className="text-[11px] font-semibold text-gray-500 block mb-1">
                     Transaction Type
                   </label>
-                  <select
+                  <ModernSelect
                     value={parsedData.type}
-                    onChange={(e) =>
+                    onChange={(val) =>
                       setParsedData({
                         ...parsedData,
-                        type: e.target.value as TransactionType,
+                        type: val as TransactionType,
                       })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-white border border-gray-200 text-xs font-semibold text-gray-800 outline-hidden focus:border-black"
-                  >
-                    <option value="Expense">Expense</option>
-                    <option value="Income">Income</option>
-                    <option value="Transfer">Transfer</option>
-                  </select>
+                    triggerClassName="bg-white rounded-xl py-2"
+                    options={[
+                      { value: 'Expense', label: 'Expense', colorDot: '#F43F5E' },
+                      { value: 'Income', label: 'Income', colorDot: '#10B981' },
+                      { value: 'Transfer', label: 'Transfer', colorDot: '#24D0FE' },
+                    ]}
+                  />
                 </div>
 
                 <div>
@@ -326,19 +326,21 @@ export const NLPTransactionModal: React.FC<NLPTransactionModalProps> = ({
                       ? 'Source Wallet'
                       : 'Source Wallet (Funds Out)'}
                   </label>
-                  <select
+                  <ModernSelect
+                    searchable
+                    searchPlaceholder="Search wallet..."
+                    emptyMessage="No wallet found"
                     value={parsedData.walletId}
-                    onChange={(e) =>
-                      setParsedData({ ...parsedData, walletId: e.target.value })
-                    }
-                    className="w-full px-3 py-2 rounded-xl bg-white border border-gray-200 text-xs font-semibold text-gray-800 outline-hidden focus:border-black"
-                  >
-                    {wallets.map((w) => (
-                      <option key={w.id} value={w.id}>
-                        {w.name}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(val) => setParsedData({ ...parsedData, walletId: val })}
+                    triggerClassName="bg-white rounded-xl py-2"
+                    options={wallets.map((w) => ({
+                      value: w.id,
+                      label: w.name,
+                      badge: w.type,
+                      subtitle: formatIDR(w.balance),
+                      colorDot: w.color || '#BABDFF',
+                    }))}
+                  />
                 </div>
               </div>
 
@@ -348,43 +350,46 @@ export const NLPTransactionModal: React.FC<NLPTransactionModalProps> = ({
                   <label className="text-[11px] font-semibold text-gray-500 block mb-1">
                     Destination Wallet
                   </label>
-                  <select
+                  <ModernSelect
+                    searchable
+                    searchPlaceholder="Search destination wallet..."
+                    emptyMessage="No destination wallet found"
+                    placeholder="Select destination wallet"
                     value={parsedData.destWalletId || ''}
-                    onChange={(e) =>
-                      setParsedData({ ...parsedData, destWalletId: e.target.value })
-                    }
-                    className="w-full px-3 py-2 rounded-xl bg-white border border-gray-200 text-xs font-semibold text-gray-800 outline-hidden focus:border-black"
-                  >
-                    <option value="">-- Select Destination --</option>
-                    {wallets
+                    onChange={(val) => setParsedData({ ...parsedData, destWalletId: val })}
+                    triggerClassName="bg-white rounded-xl py-2"
+                    options={wallets
                       .filter((w) => w.id !== parsedData.walletId)
-                      .map((w) => (
-                        <option key={w.id} value={w.id}>
-                          {w.name}
-                        </option>
-                      ))}
-                  </select>
+                      .map((w) => ({
+                        value: w.id,
+                        label: w.name,
+                        badge: w.type,
+                        subtitle: formatIDR(w.balance),
+                        colorDot: w.color || '#BABDFF',
+                      }))}
+                  />
                 </div>
               ) : (
                 <div>
                   <label className="text-[11px] font-semibold text-gray-500 block mb-1">
                     Category
                   </label>
-                  <select
+                  <ModernSelect
+                    searchable
+                    searchPlaceholder="Search category..."
+                    emptyMessage="No category found"
+                    placeholder="Select category"
                     value={parsedData.categoryId || ''}
-                    onChange={(e) =>
-                      setParsedData({ ...parsedData, categoryId: e.target.value })
-                    }
-                    className="w-full px-3 py-2 rounded-xl bg-white border border-gray-200 text-xs font-semibold text-gray-800 outline-hidden focus:border-black"
-                  >
-                    {categories
+                    onChange={(val) => setParsedData({ ...parsedData, categoryId: val })}
+                    triggerClassName="bg-white rounded-xl py-2"
+                    options={categories
                       .filter((c) => c.type === parsedData.type)
-                      .map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                  </select>
+                      .map((c) => ({
+                        value: c.id,
+                        label: c.name,
+                        colorDot: c.color || '#94A3B8',
+                      }))}
+                  />
                 </div>
               )}
 

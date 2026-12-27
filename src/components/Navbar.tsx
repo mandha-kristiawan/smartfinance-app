@@ -15,8 +15,11 @@ import {
   FileEdit,
   User,
   Download,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { UserProfile } from '../types';
+import { useTheme } from '../lib/themeContext';
 
 interface NavbarProps {
   currentTab: string;
@@ -41,6 +44,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const [showRecordDropdown, setShowRecordDropdown] = useState(false);
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
+  const { isDark, toggleTheme } = useTheme();
 
   const recordDropdownRef = useRef<HTMLDivElement>(null);
   const profileDropdownRef = useRef<HTMLDivElement>(null);
@@ -122,6 +126,21 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Action Buttons */}
         <div className="flex items-center gap-2 shrink-0">
+          {/* Dark / Light Mode Toggle */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="w-8 h-8 rounded-full border border-gray-200/90 bg-white hover:bg-gray-100 text-gray-700 flex items-center justify-center transition-all shadow-2xs active:scale-95 cursor-pointer"
+            title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+          >
+            {isDark ? (
+              <Sun className="w-4 h-4 text-amber-400" />
+            ) : (
+              <Moon className="w-4 h-4 text-indigo-600" />
+            )}
+          </button>
+
           {/* Scan Receipt (Visible on tablet & web; on mobile accessible via bottom floating dock) */}
           <button
             onClick={onOpenReceiptScan}
@@ -246,8 +265,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </div>
                   </div>
 
-                  {/* Manage Categories Action */}
-                  <div className="py-1">
+                  {/* Manage Categories & Theme Toggle */}
+                  <div className="py-1 space-y-0.5">
                     <button
                       onClick={() => {
                         setShowProfileDropdown(false);
@@ -257,6 +276,24 @@ export const Navbar: React.FC<NavbarProps> = ({
                     >
                       <Tags className="w-4 h-4 text-indigo-600" />
                       <span>Manage Categories</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={toggleTheme}
+                      className="w-full px-3 py-2 rounded-xl hover:bg-gray-50 flex items-center justify-between gap-2.5 text-left text-xs font-medium text-gray-700 hover:text-black transition-colors cursor-pointer"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        {isDark ? (
+                          <Sun className="w-4 h-4 text-amber-400" />
+                        ) : (
+                          <Moon className="w-4 h-4 text-indigo-600" />
+                        )}
+                        <span>{isDark ? 'Light Mode' : 'Dark Mode'}</span>
+                      </span>
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
+                        {isDark ? 'ON' : 'OFF'}
+                      </span>
                     </button>
                   </div>
 

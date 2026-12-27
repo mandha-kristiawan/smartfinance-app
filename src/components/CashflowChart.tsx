@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { Transaction } from '../types';
 import { formatIDR, formatShortIDR } from '../lib/formatters';
+import { useTheme } from '../lib/themeContext';
 
 interface CashflowChartProps {
   transactions: Transaction[];
 }
 
 export const CashflowChart: React.FC<CashflowChartProps> = ({ transactions }) => {
+  const { isDark } = useTheme();
   const [timeRange, setTimeRange] = useState<'7d' | '30d'>('30d');
   const [activeMetric, setActiveMetric] = useState<'both' | 'expense' | 'income'>('both');
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -247,7 +249,7 @@ export const CashflowChart: React.FC<CashflowChartProps> = ({ transactions }) =>
             y1={paddingY}
             x2={chartWidth - paddingX}
             y2={paddingY}
-            stroke="#F1F3F9"
+            stroke={isDark ? '#1E293B' : '#F1F3F9'}
             strokeDasharray="4 4"
           />
           <line
@@ -255,7 +257,7 @@ export const CashflowChart: React.FC<CashflowChartProps> = ({ transactions }) =>
             y1={chartHeight / 2}
             x2={chartWidth - paddingX}
             y2={chartHeight / 2}
-            stroke="#F1F3F9"
+            stroke={isDark ? '#1E293B' : '#F1F3F9'}
             strokeDasharray="4 4"
           />
           <line
@@ -263,7 +265,7 @@ export const CashflowChart: React.FC<CashflowChartProps> = ({ transactions }) =>
             y1={chartHeight - paddingY}
             x2={chartWidth - paddingX}
             y2={chartHeight - paddingY}
-            stroke="#E5E7EB"
+            stroke={isDark ? '#334155' : '#E5E7EB'}
           />
 
           {/* Income Fill Area & Line */}
@@ -303,7 +305,7 @@ export const CashflowChart: React.FC<CashflowChartProps> = ({ transactions }) =>
               y1={paddingY}
               x2={hoveredPoint.x}
               y2={chartHeight - paddingY}
-              stroke="#CBD5E1"
+              stroke={isDark ? '#475569' : '#CBD5E1'}
               strokeDasharray="3 3"
               strokeWidth="1.5"
             />
@@ -339,7 +341,7 @@ export const CashflowChart: React.FC<CashflowChartProps> = ({ transactions }) =>
                       cy={p.yIncome}
                       r={isHovered ? 6 : p.income > 0 ? 4 : 2}
                       fill="#10B981"
-                      stroke="#FFFFFF"
+                      stroke={isDark ? '#131A2A' : '#FFFFFF'}
                       strokeWidth={2}
                     />
                   )}
@@ -352,7 +354,7 @@ export const CashflowChart: React.FC<CashflowChartProps> = ({ transactions }) =>
                       cy={p.yExpense}
                       r={isHovered ? 6 : p.expense > 0 ? 4 : 2}
                       fill="#24D0FE"
-                      stroke="#FFFFFF"
+                      stroke={isDark ? '#131A2A' : '#FFFFFF'}
                       strokeWidth={2}
                     />
                   )}
@@ -363,7 +365,15 @@ export const CashflowChart: React.FC<CashflowChartProps> = ({ transactions }) =>
                     x={p.x}
                     y={chartHeight - 8}
                     textAnchor="middle"
-                    fill={isHovered ? '#1A1A1A' : '#9CA3AF'}
+                    fill={
+                      isHovered
+                        ? isDark
+                          ? '#F8FAFC'
+                          : '#1A1A1A'
+                        : isDark
+                        ? '#94A3B8'
+                        : '#9CA3AF'
+                    }
                     fontWeight={isHovered ? '600' : '400'}
                     fontSize="9"
                     fontFamily="Plus Jakarta Sans, sans-serif"
@@ -379,7 +389,8 @@ export const CashflowChart: React.FC<CashflowChartProps> = ({ transactions }) =>
         {/* Floating Tooltip when hovering over a date */}
         {hoveredPoint && (
           <div
-            className="absolute z-20 pointer-events-none bg-black/90 backdrop-blur-md text-white px-3 py-2 rounded-xl text-xs shadow-xl border border-white/10 min-w-[140px]"
+            data-preserve-surface="true"
+            className="absolute z-20 pointer-events-none bg-[#0F172A]/95 backdrop-blur-md text-white px-3 py-2 rounded-xl text-xs shadow-xl border border-white/15 min-w-[140px]"
             style={{
               left: `${Math.min(Math.max((hoveredPoint.x / chartWidth) * 100, 10), 80)}%`,
               top: '12px',

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Transaction, Category } from '../types';
 import { formatIDR, resolveTransactionCategory } from '../lib/formatters';
+import { useTheme } from '../lib/themeContext';
 
 interface CategoryPieChartProps {
   transactions: Transaction[];
@@ -13,6 +14,7 @@ export const CategoryPieChart: React.FC<CategoryPieChartProps> = ({
   transactions,
   categories,
 }) => {
+  const { isDark } = useTheme();
   const [breakdownType, setBreakdownType] = useState<'Expense' | 'Income'>('Expense');
 
   // Filter transactions by selected type (Expense vs Income)
@@ -96,6 +98,14 @@ export const CategoryPieChart: React.FC<CategoryPieChartProps> = ({
             {/* Donut Chart Visual */}
             <div className="md:col-span-5 flex flex-col items-center justify-center relative">
               <svg className="w-44 h-44 -rotate-90" viewBox="0 0 160 160">
+                <circle
+                  cx="80"
+                  cy="80"
+                  r={radius}
+                  fill="transparent"
+                  stroke={isDark ? '#1E293B' : '#F1F3F9'}
+                  strokeWidth={strokeWidth}
+                />
                 {categoryTotals.map((item, idx) => {
                   const strokeDasharray = `${(item.percentage / 100) * circumference} ${circumference}`;
                   const strokeDashoffset = -((cumulativeAngle / 360) * circumference);

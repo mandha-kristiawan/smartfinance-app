@@ -18,6 +18,8 @@ import {
 } from 'lucide-react';
 import { DebtLoan, Wallet, Category, DebtLoanType, DebtLoanStatus } from '../types';
 import { formatIDR } from '../lib/formatters';
+import { CurrencyInput } from './CurrencyInput';
+import { ModernSelect } from './ModernSelect';
 
 interface DebtsManagerProps {
   debtLoans: DebtLoan[];
@@ -729,14 +731,14 @@ export const DebtsManager: React.FC<DebtsManagerProps> = ({
                 <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
                   Principal Amount (IDR)
                 </label>
-                <input
-                  type="number"
+                <CurrencyInput
+                  prefix="Rp"
+                  prefixClassName="text-sm left-3.5"
                   required
-                  min="1"
-                  placeholder="e.g. 500000"
+                  placeholder="500.000"
                   value={totalAmount}
-                  onChange={(e) => setTotalAmount(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-sm font-bold text-gray-800 outline-hidden focus:border-black"
+                  onValueChange={setTotalAmount}
+                  className="w-full pl-11 pr-3.5 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-sm font-bold text-gray-800 outline-hidden focus:border-black tabular-nums"
                 />
               </div>
 
@@ -759,17 +761,20 @@ export const DebtsManager: React.FC<DebtsManagerProps> = ({
                 <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
                   Associated Wallet (Initial Sync)
                 </label>
-                <select
+                <ModernSelect
+                  searchable
+                  searchPlaceholder="Search wallet..."
+                  emptyMessage="No wallet found"
                   value={initialWalletId}
-                  onChange={(e) => setInitialWalletId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-xs font-semibold text-gray-800 outline-hidden focus:border-black"
-                >
-                  {wallets.map((w) => (
-                    <option key={w.id} value={w.id}>
-                      {w.name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setInitialWalletId}
+                  options={wallets.map((w) => ({
+                    value: w.id,
+                    label: w.name,
+                    badge: w.type,
+                    subtitle: formatIDR(w.balance),
+                    colorDot: w.color || '#BABDFF',
+                  }))}
+                />
 
                 {/* Helper notice explaining the initial sync */}
                 <div className="mt-2 p-2.5 rounded-xl bg-blue-50/60 border border-blue-100 text-[11px] text-blue-900 leading-relaxed">
@@ -920,15 +925,14 @@ export const DebtsManager: React.FC<DebtsManagerProps> = ({
                   <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
                     Payment Amount (IDR)
                   </label>
-                  <input
-                    type="number"
+                  <CurrencyInput
+                    prefix="Rp"
+                    prefixClassName="text-sm left-3.5"
                     required
-                    min="1"
-                    max={paymentTarget.remainingAmount ?? paymentTarget.totalAmount}
-                    placeholder="e.g. 250000"
+                    placeholder="250.000"
                     value={partialAmount}
-                    onChange={(e) => setPartialAmount(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-sm font-bold text-gray-800 outline-hidden focus:border-black"
+                    onValueChange={setPartialAmount}
+                    className="w-full pl-11 pr-3.5 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-sm font-bold text-gray-800 outline-hidden focus:border-black tabular-nums"
                   />
                   {partialAmount && (
                     <div className="text-[11px] text-gray-500 mt-1">
@@ -975,17 +979,20 @@ export const DebtsManager: React.FC<DebtsManagerProps> = ({
                     ? 'Payment Source Wallet (Funds Out)'
                     : 'Repayment Destination Wallet (Funds In)'}
                 </label>
-                <select
+                <ModernSelect
+                  searchable
+                  searchPlaceholder="Search wallet..."
+                  emptyMessage="No wallet found"
                   value={paymentWalletId}
-                  onChange={(e) => setPaymentWalletId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F8F9FD] border border-gray-200 text-xs font-semibold text-gray-800 outline-hidden focus:border-black"
-                >
-                  {wallets.map((w) => (
-                    <option key={w.id} value={w.id}>
-                      {w.name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setPaymentWalletId}
+                  options={wallets.map((w) => ({
+                    value: w.id,
+                    label: w.name,
+                    badge: w.type,
+                    subtitle: formatIDR(w.balance),
+                    colorDot: w.color || '#BABDFF',
+                  }))}
+                />
 
                 <p className="text-[11px] text-gray-500 mt-1.5 leading-relaxed">
                   {paymentTarget.type === 'Debt' ? (
